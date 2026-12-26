@@ -57,6 +57,7 @@ PortSwigger Labs/
 | 34 | Stored XSS into onclick event with angle brackets and double quotes HTML-encoded and single quotes and backslash escaped | XSS | ✅ Solved |
 | 35 | Reflected XSS into a template literal with angle brackets, single, double quotes, backslash and backticks Unicode-escaped | XSS | ✅ Solved |
 | 36 | Exploiting XSS to bypass CSRF defenses | XSS | ✅ Solved |
+| 37 | CSRF vulnerability with no defenses | CSRF | ✅ Solved |
 
 ## Custom Scripts
 
