@@ -14,6 +14,8 @@ PortSwigger Labs/
 │   └── README.md
 ├── XSS/
 │   └── README.md
+├── CSRF/
+│   └── README.md
 └── README.md
 ```
 
@@ -58,6 +60,8 @@ PortSwigger Labs/
 | 35 | Reflected XSS into a template literal with angle brackets, single, double quotes, backslash and backticks Unicode-escaped | XSS | ✅ Solved |
 | 36 | Exploiting XSS to bypass CSRF defenses | XSS | ✅ Solved |
 | 37 | CSRF vulnerability with no defenses | CSRF | ✅ Solved |
+| 38 | CSRF where token validation depends on request method | CSRF | ✅ Solved |
+
 
 ## Custom Scripts
 

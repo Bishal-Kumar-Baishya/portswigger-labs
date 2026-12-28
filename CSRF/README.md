@@ -6,6 +6,7 @@ Cross-site request forgery (also known as CSRF) is a web security vulnerability 
 | # | Lab Name | Category | Status |
 |---|---|---|---|
 | 1 | CSRF vulnerability with no defenses | CSRF | ✅ Solved |
+| 2 | CSRF where token validation depends on request method | CSRF | ✅ Solved |
 
 ## Key Techniques
 
@@ -31,3 +32,26 @@ The email-change endpoint identifies the user only by the session cookie. The br
 ```
 
 **Remediation:** The main fix is a CSRF token: the server generates a secret, unpredictable value for each user session, includes it in every form that changes account data, and rejects any email-change request that doesn't send back a matching value. This addresses the root cause because the forged request from the attacker's page can't include a token it has no way to read. Checking the Origin or Referer header and setting SameSite cookies can be added as backup measures, since each one helps but can be missing or bypassed on its own.
+
+
+### Lab 2 - CSRF where token validation depends on request method
+
+**Vulnerability:** The email-change endpoint checks the CSRF token only on POST requests. The same endpoint also accepts a GET request with the new email in the URL, and it processes that request without any token check.
+
+**Root cause:**
+The endpoint identifies the user by the session cookie, which the browser sends automatically with every request to the site. The CSRF token is a hidden field in the form, and the server checks it only for POST. Because the GET version skips that check, a forged GET request that carries the victim's cookie is accepted.
+
+**Impact:** An attacker can change the victim's email address by sending a forged request that uses the victim's own session cookie, even though the attacker never sees or uses the cookie directly. The victim's username and password remain unchanged, so the victim can still log in. The victim only needs to visit the attacker's page while logged in, and the request is sent automatically. The changed email matters because it could be used to request a password reset, which would let the attacker take over the account. I did not test that step, so it's written here as a possibility, not a demonstrated result.
+**Steps to reproduce:**
+
+**Payload:**
+```html
+<form method="GET" action="https://0ad900eb033f54f880f6712600a500d5.web-security-academy.net/my-account/change-email">
+<input type="hidden" name="email" value="pwn@user.net">
+<script>
+document.forms[0].submit();
+</script>
+</form>
+```
+
+**Remediation:** Check the CSRF token on every request that changes data, not just on POST. Also, the email change should accept only POST. GET puts data in the URL, where it can appear in browser history, server logs, and the Referer header, and GET is meant for reading data, not changing it.
