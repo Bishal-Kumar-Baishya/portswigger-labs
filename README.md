@@ -61,6 +61,8 @@ PortSwigger Labs/
 | 36 | Exploiting XSS to bypass CSRF defenses | XSS | ✅ Solved |
 | 37 | CSRF vulnerability with no defenses | CSRF | ✅ Solved |
 | 38 | CSRF where token validation depends on request method | CSRF | ✅ Solved |
+| 39 | CSRF where token validation depends on token being present | CSRF | ✅ Solved |
+
 
 
 ## Custom Scripts
