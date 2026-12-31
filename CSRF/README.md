@@ -8,6 +8,7 @@ Cross-site request forgery (also known as CSRF) is a web security vulnerability 
 | 1 | CSRF vulnerability with no defenses | CSRF | ✅ Solved |
 | 2 | CSRF where token validation depends on request method | CSRF | ✅ Solved |
 | 3 | CSRF where token validation depends on token being present | CSRF | ✅ Solved |
+| 4 | CSRF where token is not tied to user session | CSRF | ✅ Solved |
 
 ## Key Techniques
 
@@ -77,3 +78,24 @@ The endpoint identifies the user by the session cookie, which the browser sends 
 ```
 
 **Remediation:** The server should require the CSRF token on every request that changes data, not only when the field is present. It should check that the token matches the one issued to the user's session, and reject the request if the token is missing or wrong. A forged request has no valid token to send, so it fails, and the email stays the same.
+
+### Lab 4 - CSRF where token is not tied to user session
+
+**Vulnerability:** The email-change endpoint accepts any valid CSRF token issued by the site, even one issued to a different session. An attacker can therefore change the victim's email using a token from the attacker's own account.
+
+**Root cause:** The endpoint identifies the user by the session cookie, which the browser sends automatically with every request. The CSRF token is a hidden form field that the server checks for authenticity, but it never checks that the token belongs to the session making the request.
+
+**Impact:** An attacker can change the victim's email address by sending a forged request that uses the victim's own session cookie, even though the attacker never sees or uses the cookie directly. The victim's username and password remain unchanged, so the victim can still log in. The victim only needs to visit the attacker's page while logged in, and the request is sent automatically. The changed email matters because it could be used to request a password reset, which would let the attacker take over the account. I did not test that step, so it's written here as a possibility, not a demonstrated result.
+
+**Payload:**
+```html
+<form method="POST" action="WEBSITE_ID/my-account/change-email">
+    <input type="email" name="email" value="pwn@user.net">
+    <input type="hidden" name="csrf" value="CSRF_TOKEN">
+    <script>
+        document.forms[0].submit();
+    </script>
+</form>
+```
+
+**Remediation:** The server should bind each CSRF token to the session it was issued for. On each state-changing request, it should verify that the submitted token matches the one stored for the current session, and reject any request where the token is missing or was issued to a different session.
