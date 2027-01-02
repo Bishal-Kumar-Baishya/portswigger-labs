@@ -9,6 +9,7 @@ Cross-site request forgery (also known as CSRF) is a web security vulnerability 
 | 2 | CSRF where token validation depends on request method | CSRF | ✅ Solved |
 | 3 | CSRF where token validation depends on token being present | CSRF | ✅ Solved |
 | 4 | CSRF where token is not tied to user session | CSRF | ✅ Solved |
+| 5 | CSRF where token is tied to non-session cookie | CSRF | ✅ Solved |
 
 ## Key Techniques
 
@@ -99,3 +100,24 @@ The endpoint identifies the user by the session cookie, which the browser sends 
 ```
 
 **Remediation:** The server should bind each CSRF token to the session it was issued for. On each state-changing request, it should verify that the submitted token matches the one stored for the current session, and reject any request where the token is missing or was issued to a different session.
+
+
+### Lab 5 - CSRF where token is tied to non-session cookie
+
+**Vulnerability:** The email-change endpoint ties the CSRF token to a separate `csrfKey` cookie instead of to the session. An attacker who can get the victim's browser to store an attacker-chosen `csrfKey` can then pair it with a token the attacker already controls, bypassing the token check entirely.
+
+**Root cause:** The server issues a `csrfKey` cookie independently of the session cookie, and checks the submitted token against whichever `csrfKey` the request carries, not against the session. The site's search feature reflects the search term into a `Set-Cookie: LastSearchTerm=...` response header without sanitizing line breaks, allowing a CRLF injection (`%0d%0a`) to terminate that header early and inject a second `Set-Cookie: csrfKey=...` header with an attacker-chosen value. Because the injected cookie must also be read cross-site, it has to be set with `SameSite=None`, or the browser defaults it to `Lax` and refuses to send it on the forged request.
+
+**Impact:** An attacker can change the victim's email address by chaining two steps in one page visit: first causing the victim's browser to store the attacker's own `csrfKey`, then submitting the change-email form with a token that matches that key. The victim's username and password remain unchanged, so they can still log in. The victim only needs to visit the attacker's page while logged in. As before, the changed email could be used to request a password reset, though I did not test that step.
+
+**Payload:**
+```html
+<form method="POST" action="WEBSITE_ID/my-account/change-email">
+<input type="email" name="email" value="pwn@user.net">
+<input type="hidden" name="csrf" value="CSRF_TOKEN">
+</form>
+<iframe src="WEBSITE_ID/?search=abc%0d%0aSet-Cookie:%20csrfKey%3DCSRF_KEY%3bSameSite%3dNone" onload="document.forms[0].submit()">
+</iframe>
+```
+
+**Remediation:** Tie the CSRF token to the user's authenticated session rather than to a separate, independently-settable cookie. Sanitize or reject any user input (such as a search term) that contains CR/LF characters before writing it into a response header, to prevent header injection. Never allow a cookie that a security control depends on to be set via reflected, unsanitized input.
