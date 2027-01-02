@@ -63,7 +63,7 @@ PortSwigger Labs/
 | 38 | CSRF where token validation depends on request method | CSRF | ✅ Solved |
 | 39 | CSRF where token validation depends on token being present | CSRF | ✅ Solved |
 | 40 | CSRF where token is not tied to user session | CSRF | ✅ Solved |
-
+| 41 | CSRF where token is tied to non-session cookie | CSRF | ✅ Solved |
 
 
 ## Custom Scripts
